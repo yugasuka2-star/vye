@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Elite | vyeontop</title>
+    <style>
+        /* --- RESET & THEME --- */
+        :root {
+            --primary: #00ffaa;
+            --primary-glow: rgba(0, 255, 170, 0.3);
+            --secondary: #00bcd4;
+            --accent: #ff00ff;
+            --warning: #ff9800;
+            --bg: #050505;
+            --panel: rgba(255, 255, 255, 0.02);
+            --border: rgba(255, 255, 255, 0.08);
+        }
+
+        body {
+            background-color: var(--bg);
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(0, 255, 170, 0.1), transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(255, 0, 255, 0.05), transparent 50%);
+            color: white;
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        /* --- WATERMARK VYEONTOP --- */
+        .vyeontop-watermark {
+            position: fixed;
+            bottom: 20px;
+            right: 25px;
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 6px;
+            color: rgba(255, 255, 255, 0.05);
+            text-transform: uppercase;
+            z-index: 9999;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        /* --- NAVIGATION --- */
+        nav {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 18px 40px;
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            gap: 30px;
+        }
+
+        .logo {
+            position: absolute;
+            left: 30px;
+            color: var(--primary);
+            font-weight: 900;
+            font-size: 22px;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        nav a {
+            color: #666;
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            letter-spacing: 1px;
+        }
+
+        nav a:hover, nav a.active {
+            color: #fff;
+            text-shadow: 0 0 8px rgba(255,255,255,0.4);
+        }
+
+        /* --- CONTAINER --- */
+        .container {
+            padding: 40px 20px;
+            max-width: 480px;
+            margin: auto;
+            text-align: center;
+            transition: all 0.4s ease;
+        }
+
+        .hidden { display: none !important; }
+
+        /* --- DASHBOARD FORMAT --- */
+        .hero { margin: 20px 0 50px; }
+        .hero h1 { 
+            font-size: 75px; 
+            margin: 0; 
+            font-weight: 900; 
+            letter-spacing: -4px;
+            line-height: 0.9;
+            background: linear-gradient(180deg, #fff 40%, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero p { color: #444; font-size: 10px; letter-spacing: 8px; text-transform: uppercase; margin-top: 10px; font-weight: bold;}
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 40px;
+        }
+        .stat-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            padding: 22px 15px;
+            border-radius: 20px;
+            text-align: left;
+        }
+        .stat-val { display: block; font-size: 26px; font-weight: 900; color: #fff; }
+        .stat-lab { font-size: 9px; color: #555; text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; display: block; }
+
+        /* Service Rows */
+        .service-list { display: flex; flex-direction: column; gap: 12px; text-align: left; }
+        .service-box {
+            display: flex;
+            align-items: center;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            padding: 18px;
+            border-radius: 16px;
+            text-decoration: none;
+            transition: 0.3s ease;
+        }
+        .service-box:hover { 
+            transform: translateY(-3px); 
+            border-color: rgba(255,255,255,0.2); 
+            background: rgba(255,255,255,0.04);
+        }
+        .s-icon { width: 40px; font-size: 20px; display: flex; justify-content: center; margin-right: 15px; color: var(--primary); }
+        .s-info { flex: 1; }
+        .s-info h3 { margin: 0; font-size: 15px; color: #fff; letter-spacing: 0.5px; }
+        .s-info p { margin: 2px 0 0; font-size: 11px; color: #555; }
+        .s-status { font-size: 9px; font-weight: 900; color: var(--primary); letter-spacing: 1px; }
+
+        /* --- NEW: USER COUNT SECTION --- */
+        .usage-section {
+            margin-top: 50px;
+            background: rgba(255, 255, 255, 0.01);
+            border-radius: 24px;
+            padding: 25px;
+            border: 1px solid var(--border);
+        }
+        .usage-header {
+            font-size: 10px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .pulse-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--primary);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--primary);
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(1.2); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .usage-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .usage-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+        }
+        .usage-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: #aaa;
+            text-align: left;
+        }
+        .usage-count {
+            font-family: monospace;
+            font-size: 15px;
+            font-weight: 900;
+            color: #fff;
+        }
+        .usage-count span {
+            color: var(--primary);
+            font-size: 10px;
+            margin-left: 5px;
+        }
+
+        /* --- TUTORIALS --- */
+        .tutorial-title { color: var(--warning); font-size: 28px; margin: 30px 0; text-shadow: 0 0 20px rgba(255, 152, 0, 0.4); text-transform: uppercase; }
+        .tut-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 35px 20px;
+            margin-bottom: 20px;
+            text-decoration: none;
+            display: block;
+            transition: 0.4s;
+        }
+        .tut-card:hover { transform: translateY(-8px); border-color: white; }
+        .tut-card.android { border-left: 4px solid #2196f3; }
+        .tut-card.pc { border-left: 4px solid #4caf50; }
+        .tut-card.ios { border-left: 4px solid #9c27b0; }
+        .tut-card.webhook { border-left: 4px solid var(--warning); }
+        .tut-icon { font-size: 40px; margin-bottom: 15px; display: block; }
+        .tut-name { color: white; font-weight: 800; font-size: 22px; display: block; margin-bottom: 5px; }
+        .tut-sub { color: #777; font-size: 12px; display: block; margin-bottom: 20px; }
+        .tut-line { width: 50px; height: 4px; margin: 0 auto; border-radius: 10px; }
+        .line-android { background: #2196f3; box-shadow: 0 0 15px #2196f3; }
+        .line-pc { background: #4caf50; box-shadow: 0 0 15px #4caf50; }
+        .line-ios { background: #9c27b0; box-shadow: 0 0 15px #9c27b0; }
+        .line-webhook { background: var(--warning); box-shadow: 0 0 15px var(--warning); }
+
+    </style>
+</head>
+<body>
+
+    <div class="vyeontop-watermark">vyeontop</div>
+
+    <nav>
+        <span class="logo">NXS</span>
+        <a id="nav-dash" class="active" onclick="openPage('dashboard')">Home</a>
+        <a href="https://your-bypasser-link.com" target="_blank">Bypasser</a>
+        <a id="nav-tut" onclick="openPage('tutorial')">Tutorials</a>
+    </nav>
+
+    <div class="container" id="content-wrap">
+        
+        <div id="page-dashboard">
+            <div class="hero">
+                <h1>NEXUS</h1>
+                <p>Advanced Systems 2026</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-val">5.1M+</span>
+                    <span class="stat-lab">Total Clients</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-val" style="color: var(--accent);">67.9M</span>
+                    <span class="stat-lab">Processed Hits</span>
+                </div>
+            </div>
+
+            <div class="service-list">
+                <a href="https://app.beamers.si/u/Nexusontop" class="service-box">
+                    <div class="s-icon">⚡</div>
+                    <div class="s-info">
+                        <h3>SHOCKIFY</h3>
+                        <p>High-tier beaming technology</p>
+                    </div>
+                    <span class="s-status">ONLINE</span>
+                </a>
+
+                <a href="https://beaming.cool/?code=MDM3NDYzNTExMzk4NjM2MDg5OQ" class="service-box">
+                    <div class="s-icon">♾️</div>
+                    <div class="s-info">
+                        <h3>IMMORTAL</h3>
+                        <p>Stealth cloud infrastructure</p>
+                    </div>
+                    <span class="s-status">ONLINE</span>
+                </a>
+
+                <a href="https://www.logged.tg/auth/0001" class="service-box">
+                    <div class="s-icon">🩸</div>
+                    <div class="s-info">
+                        <h3>INJURIES</h3>
+                        <p>Real-time log extraction</p>
+                    </div>
+                    <span class="s-status">ONLINE</span>
+                </a>
+            </div>
+
+            <div class="usage-section">
+                <div class="usage-header">
+                    <div class="pulse-dot"></div>
+                    Real-time Link Usage
+                </div>
+                <div class="usage-grid">
+                    <div class="usage-item">
+                        <span class="usage-name">Shockify Users</span>
+                        <span class="usage-count">12,402 <span>ACTIVE</span></span>
+                    </div>
+                    <div class="usage-item">
+                        <span class="usage-name">Immortal Users</span>
+                        <span class="usage-count">8,119 <span>ACTIVE</span></span>
+                    </div>
+                    <div class="usage-item">
+                        <span class="usage-name">Injuries Users</span>
+                        <span class="usage-count">3,554 <span>ACTIVE</span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-tutorial" class="hidden">
+            <h2 class="tutorial-title">Video Guides</h2>
+            <a href="https://youtu.be/fKksxz2Gdnc" class="tut-card webhook">
+                <span class="tut-icon">🎥</span>
+                <span class="tut-name">WEBHOOK TUTORIAL</span>
+                <span class="tut-sub">Click to watch on YouTube</span>
+                <div class="tut-line line-webhook"></div>
+            </a>
+            
+            <p style="font-size: 10px; color: #444; letter-spacing: 5px; margin: 40px 0 20px; font-weight: 800; text-transform: uppercase;">Authentication</p>
+            
+            <a href="https://streamable.com/dq8b82" class="tut-card android">
+                <span class="tut-icon">📱</span>
+                <span class="tut-name">ANDROID</span>
+                <span class="tut-sub">Click to view tutorial</span>
+                <div class="tut-line line-android"></div>
+            </a>
+            <a href="https://streamable.com/dq8b82" class="tut-card pc">
+                <span class="tut-icon">💻</span>
+                <span class="tut-name">PC</span>
+                <span class="tut-sub">Click to view tutorial</span>
+                <div class="tut-line line-pc"></div>
+            </a>
+            <a href="https://streamable.com/dq8b82" class="tut-card ios">
+                <span class="tut-icon">🍎</span>
+                <span class="tut-name">IOS</span>
+                <span class="tut-sub">Click to view tutorial</span>
+                <div class="tut-line line-ios"></div>
+            </a>
+        </div>
+
+    </div>
+
+    <script>
+        function openPage(pageName) {
+            const dash = document.getElementById('page-dashboard');
+            const tut = document.getElementById('page-tutorial');
+            const nDash = document.getElementById('nav-dash');
+            const nTut = document.getElementById('nav-tut');
+            const wrap = document.getElementById('content-wrap');
+
+            wrap.style.opacity = '0';
+            wrap.style.transform = 'translateY(10px)';
+            
+            setTimeout(() => {
+                if (pageName === 'dashboard') {
+                    dash.classList.remove('hidden');
+                    tut.classList.add('hidden');
+                    nDash.classList.add('active');
+                    nTut.classList.remove('active');
+                } else {
+                    dash.classList.add('hidden');
+                    tut.classList.remove('hidden');
+                    nDash.classList.remove('active');
+                    nTut.classList.add('active');
+                }
+                wrap.style.opacity = '1';
+                wrap.style.transform = 'translateY(0)';
+            }, 300);
+        }
+    </script>
+</body>
+</html>
